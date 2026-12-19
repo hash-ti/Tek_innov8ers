@@ -57,7 +57,7 @@ export function TaskList({ tasks }: TaskListProps) {
                   <CardTitle className="">{task.title}</CardTitle>
                   {task.description && (
                     <CardDescription className="">
-                      <span dangerouslySetInnerHTML={{ __html: task.description }} />
+                      {task.description}
                     </CardDescription>
                   )}
               </div>
