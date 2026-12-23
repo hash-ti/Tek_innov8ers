@@ -74,9 +74,9 @@ export async function getAllProjects(userId: string): Promise<ProjectWithTaskCou
   return projects;
 }
 
-export async function getProjectById(projectId: string) {
+export async function getProjectById(projectId: string, userId: string) {
   const project = await prismaClient.project.findUnique({
-    where: { id: projectId },
+    where: { id: projectId, userId },
     include: {
       tasks: {
         include: {
@@ -106,6 +106,7 @@ export async function createProject(data: {
 
 export async function updateProject(
   projectId: string,
+  userId: string,
   data: { title?: string; description?: string }
 ): Promise<Project> {
   const now = new Date().toISOString();
@@ -113,7 +114,7 @@ export async function updateProject(
   const projectDataToUpdate = removeUndefinedProperties(data);
   
   const updatedProject = await prismaClient.project.update({
-    where: { id: projectId },
+    where: { id: projectId, userId },
     data: {
       ...projectDataToUpdate,
       updatedAt: new Date(now),
@@ -122,9 +123,9 @@ export async function updateProject(
   return updatedProject;
 }
 
-export async function deleteProject(projectId: string): Promise<void> {
+export async function deleteProject(projectId: string, userId: string): Promise<void> {
   await prismaClient.project.delete({
-    where: { id: projectId }
+    where: { id: projectId, userId }
   })
 }
 
@@ -143,6 +144,7 @@ export async function createTask(data: {
 
 export async function updateTask(
   taskId: string,
+  userId: string,
   data: { title?: string; description?: string; statusId?: string }
 ): Promise<TaskWithStatus> {
   const now = new Date().toISOString();
@@ -150,7 +152,7 @@ export async function updateTask(
   const taskDataToUpdate = removeUndefinedProperties(data);
 
  const updatedTask = await prismaClient.task.update({
-  where: { id: taskId },
+  where: { id: taskId, project: { userId } },
   data: {
     ...taskDataToUpdate,
     updatedAt: new Date(now),
@@ -161,8 +163,8 @@ export async function updateTask(
  return updatedTask;
 }
 
-export async function deleteTask(taskId: string): Promise<void> {
+export async function deleteTask(taskId: string, userId: string): Promise<void> {
   await prismaClient.task.delete({
-    where: { id: taskId }
+    where: { id: taskId, project: { userId } }
   });
 }

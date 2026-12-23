@@ -12,6 +12,17 @@ import {
   searchProjects,
 } from "@/lib/services";
 import { revalidatePath } from "next/cache";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+
+// Identity must come from the session, never from a client-supplied argument.
+async function requireUserId(): Promise<string> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) {
+    throw new Error("Unauthorized");
+  }
+  return session.user.id;
+}
 
 export async function getProjectsAction(userId: string) {
   return await getAllProjects(userId);
@@ -41,10 +52,11 @@ export async function createProjectAction(formData: FormData) {
 }
 
 export async function updateProjectAction(projectId: string, formData: FormData) {
+  const userId = await requireUserId();
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
 
-  const project = await updateProject(projectId, {
+  const project = await updateProject(projectId, userId, {
     title: title || undefined,
     description: description || undefined,
   });
@@ -55,7 +67,8 @@ export async function updateProjectAction(projectId: string, formData: FormData)
 }
 
 export async function deleteProjectAction(projectId: string) {
-  await deleteProject(projectId);
+  const userId = await requireUserId();
+  await deleteProject(projectId, userId);
   revalidatePath("/");
 }
 
@@ -81,11 +94,12 @@ export async function createTaskAction(formData: FormData) {
 }
 
 export async function updateTaskAction(taskId: string, formData: FormData) {
+  const userId = await requireUserId();
   const title = formData.get("title") as string;
   const description = formData.get("description") as string;
   const statusId = formData.get("status") as string;
 
-  const task = await updateTask(taskId, {
+  const task = await updateTask(taskId, userId, {
     title: title || undefined,
     description: description || undefined,
     statusId: statusId || undefined,
@@ -96,7 +110,8 @@ export async function updateTaskAction(taskId: string, formData: FormData) {
 }
 
 export async function deleteTaskAction(taskId: string, projectId: string) {
-  await deleteTask(taskId);
+  const userId = await requireUserId();
+  await deleteTask(taskId, userId);
   revalidatePath(`/projects/${projectId}`);
 }
 

@@ -26,7 +26,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const { id } = await params;
   const [project, taskStatuses] = await Promise.all([
-    getProjectById(id),
+    getProjectById(id, session.user.id),
     getAllTaskStatuses()
   ]);
 
