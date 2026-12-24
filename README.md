@@ -18,6 +18,19 @@ Directions on how to exploit these vulnerabilities can be found in the [vulnerab
 
 Find a Static Analysis Security Testing (SAST) tool and integrate it into your CI pipeline. One example of this is [CodeQL](https://codeql.github.com/).
 
+### Solution
+
+Two SAST tools run automatically via GitHub Actions on every push and pull request to `main` (and on a weekly schedule):
+
+- **CodeQL** ([.github/workflows/codeql.yml](.github/workflows/codeql.yml)) — GitHub-native analysis of JavaScript/TypeScript using the `security-extended` query pack.
+- **Semgrep** ([.github/workflows/semgrep.yml](.github/workflows/semgrep.yml)) — open-source rulesets (`security-audit`, `secrets`, `javascript`, `typescript`, `react`, `nextjs`, `owasp-top-ten`), no account or token required.
+
+Both publish results to the repository’s **Security → Code scanning** tab. CodeQL and Semgrep should both detect the Week 1 SQL injection and XSS.
+
+These workflows currently **report** findings. To turn them into a merge **gate**, add a branch protection rule on `main` that requires the CodeQL and Semgrep checks to pass.
+
+> Note: SAST reliably catches injection-style flaws (source → dangerous sink), but generally cannot detect authorization/logic flaws such as the Week 1 IDOR — those still require code review and sound access-control design.
+
 ## App Features
 
 - 📁 Project management with descriptions
